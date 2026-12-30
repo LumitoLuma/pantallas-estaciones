@@ -3,7 +3,7 @@
     <main class="mx-auto max-w-6xl">
       <section aria-label="Configuración de pantalla">
         <header class="mb-4 flex items-start gap-3">
-          <Logo class="logo h-10 w-12 shrink-0" aria-hidden="true" />
+          <Logo class="logo h-auto w-18 shrink-0" aria-hidden="true" />
           <div>
             <h1 class="text-xl font-bold leading-tight text-white">
               Pantallas de estaciones de tren
@@ -271,3 +271,11 @@ watch(
   { immediate: true },
 )
 </script>
+
+<style scoped>
+.logo {
+  stroke: var(--color-light-green);
+  color: var(--color-light-green);
+  fill: none;
+}
+</style>
