@@ -19,6 +19,13 @@ before(async () => {
 
 after(() => { delete globalThis.window })
 
+function legacyUrl(formData, selectedStation) {
+  const url = new URL(window.location.pathname + '~/', window.location.origin)
+  if (selectedStation) url.searchParams.set('station', selectedStation.code)
+  for (const [key, value] of format.screenParams(formData)) url.searchParams.set(key, value)
+  return url.href
+}
+
 const defaults = {
   interfaz: 'departures', stationCode: '17000', traffic: ['cercanias', 'av', 'largaDistancia', 'regional'],
   languages: ['es'], showHeader: true, showAccess: true, showPlatform: true, showProduct: true,
@@ -43,7 +50,7 @@ test('Multiview conserva el orden, la estación, los filtros y el aspecto de cad
   const result = multi.readMulti(url.searchParams)
   assert.deepEqual(result.layout, layout)
   assert.deepEqual(result.forms, cells.map(({form}) => format.parseUrlParamsToFormData(
-    new URL(format.generateUrl(form, { code: form.stationCode })).searchParams)))
+    new URL(legacyUrl(form, { code: form.stationCode })).searchParams)))
   assert.equal(multi.letter(26), 'AA')
   for (const size of ['0x2', '1x3', '1000x1000', '2x-1']) {
     url.searchParams.set('mv', size)
@@ -145,7 +152,7 @@ test('Multiview guarda alturas independientes para el encabezado y el pie', () =
 
 function roundTrip(changes) {
   const source = { ...defaults, ...changes }
-  const url = format.generateUrl(source, { code: source.stationCode })
+  const url = legacyUrl(source, { code: source.stationCode })
   const params = new URL(url).searchParams
   const restored = format.parseUrlParamsToFormData(params)
   const props = format.convertFormDataToGravitaProps(restored)
@@ -156,7 +163,7 @@ test('single links omit URL defaults and keep explicit editor choices', () => {
   const form = format.parseUrlParamsToFormData(new URLSearchParams('fontSize=0'))
   assert.equal(form.fontSize, 0)
   assert.equal(format.convertFormDataToGravitaProps(form).fontSize, 'auto')
-  assert.equal(format.generateUrl(form, { code: '17000' }), 'https://example.test/~/?station=17000')
+  assert.equal(legacyUrl(form, { code: '17000' }), 'https://example.test/~/?station=17000')
   const { params, restored } = roundTrip({ traffic: [], languages: ['es', 'en'], fontSize: 2 })
   assert.equal(params.toString(), 'station=17000&languages=es%2Cen&countdown=true&fontSize=2')
   assert.equal(restored.fontSize, 2)
@@ -194,5 +201,36 @@ test('legacy links retain defaults and subtitles when shared again', () => {
     assert.equal(props.fontSize, 'auto')
     assert.equal(props.stationCode, '03216')
     assert.equal(props.countdown, false)
+  }
+})
+
+test('ADIF links preserve station codes, filter values and explicit false options', () => {
+  const station = { code: '03216' }
+  const form = { ...defaults, stationCode: station.code, languages: ['es', 'ca'],
+    traffic: ['cercanias', 'av'], showHeader: false, showStops: false, stopFilter: ['02003'] }
+  assert.equal(format.generateUrl(form, null), 'Selecciona una estación...')
+  const url = new URL(format.generateUrl(form, station))
+  assert.equal(url.origin + url.pathname, 'https://info.adif.es/')
+  const params = url.searchParams
+  assert.equal(params.get('IdEstacion'), '03216')
+  assert.equal(params.get('estimated-time-traffics'), 'C')
+  assert.equal(params.get('countdown-traffics'), 'C')
+  assert.equal(params.get('traffic'), 'C,A')
+  assert.equal(params.get('languages'), 'ESP,CAT')
+  assert.equal(params.get('show-header'), 'false')
+  assert.equal(params.get('max-show-stops'), '0')
+  assert.equal(params.get('stop-filter'), '2003')
+  assert.equal(params.has('station-code'), false)
+})
+
+test('ADIF links use the current interface names and omit preview controls', () => {
+  for (const interfaz of ['arrivals', 'departures', 'platform', 'alphabetical', 'clock']) {
+    const form = { ...defaults, interfaz, traffic: [], languages: [], alphabeticalPage: 3,
+      alphabeticalStartStation: '17000', platformLocations: ['1', '2'], simulateAlertType: 'info' }
+    const params = new URL(format.generateUrl(form, { code: form.stationCode })).searchParams
+    assert.equal(params.get('interfaz'), 'adif-infotren-vista-' + interfaz)
+    assert.equal(params.get('platform-location'), interfaz === 'platform' ? '1,2' : null)
+    for (const key of ['languages', 'traffic', 'alphabetical-page', 'alphabetical-start-station',
+      'simulate-alert-type', 'platform-filter']) assert.equal(params.has(key), false)
   }
 })

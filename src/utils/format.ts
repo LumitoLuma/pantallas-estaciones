@@ -226,10 +226,22 @@ export function screenParams(form: FormData, overrides: Record<string, string> =
   return params
 }
 
-export function generateUrl(formData: FormData, selectedStation: any): string {
-  const url = new URL(window.location.pathname + '~/', window.location.origin)
-  if (selectedStation) url.searchParams.set('station', selectedStation.code)
-  for (const [key, value] of screenParams(formData)) url.searchParams.set(key, value)
+export function generateUrl(formData: FormData, selectedStation: { code: string } | null): string {
+  if (!selectedStation) return 'Selecciona una estación...'
+
+  const url = new URL('https://info.adif.es/')
+  url.searchParams.set('IdEstacion', selectedStation.code)
+  url.searchParams.set('estimated-time-traffics', 'C')
+  url.searchParams.set('countdown-traffics', 'C')
+
+  // Only the embedded viewer used these fields to calculate page offsets.
+  const internal = ['stationCode', 'alphabeticalStartStation', 'alphabeticalPage', 'alphabeticalPageRows']
+  const props = convertFormDataToGravitaProps(formData)
+  for (const [key, value] of Object.entries(props)) {
+    if (internal.includes(key) || value == null || value === '') continue
+    const name = key.replace(/([A-Z])/g, '-$1').toLowerCase()
+    url.searchParams.set(name, String(value))
+  }
   return url.href
 }
 

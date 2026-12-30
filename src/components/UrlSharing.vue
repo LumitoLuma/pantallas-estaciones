@@ -4,7 +4,7 @@
     class="share-panel rounded-xl border border-slate-700 bg-slate-800 p-3 sm:p-4"
   >
     <h2 id="share-screen-title" class="sr-only font-medium text-white md:not-sr-only md:mb-2">
-      Compartir pantalla
+      Enlace a pantalla
     </h2>
     <div class="flex flex-wrap items-stretch gap-2">
       <input
@@ -15,7 +15,7 @@
         class="hidden min-h-11 min-w-0 flex-[1_1_15rem] rounded-lg border border-slate-600 bg-slate-700 px-3 text-sm text-slate-200 disabled:opacity-50 md:block"
       />
       <div
-        class="share-actions grid min-w-0 flex-[1_1_auto] gap-2 xl:flex-none"
+        class="share-actions grid min-w-0 flex-[1_1_auto] gap-2"
         :class="canShare ? 'grid-cols-3' : 'grid-cols-2'"
       >
         <button
@@ -150,9 +150,6 @@ const shareUrl = async () => {
     grid-auto-columns: minmax(0, 1fr);
   }
 
-  .copy-action {
-    display: none;
-  }
 }
 
 @container (min-width: 29rem) {

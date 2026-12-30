@@ -62,19 +62,6 @@
       </div>
     </div>
 
-    <div
-      v-if="formData.interfaz === 'alphabetical'"
-      :class="{ 'opacity-50 pointer-events-none': !selectedStation }"
-    >
-      <label class="block text-sm font-medium text-slate-300 mb-3">Empezar en estación</label>
-      <MultiStationFinder
-        :model-value="formData.alphabeticalStartStation ? [formData.alphabeticalStartStation] : []"
-        :max-selections="1"
-        full-width
-        @update:model-value="(value) => emitFormChange({ alphabeticalStartStation: value[0] || '' })"
-      />
-    </div>
-
     <!-- Traffic, Language in one line -->
     <div
       v-if="formData.interfaz !== 'clock' && formData.interfaz !== 'number'"
@@ -952,139 +939,6 @@
       </div>
     </div>
 
-    <!-- Simular parámetros -->
-    <div
-      v-if="formData.interfaz !== 'clock'"
-      class="border border-slate-600 rounded-lg overflow-hidden"
-    >
-      <button
-        type="button"
-        :aria-expanded="showSimulationSection"
-        aria-controls="simulation-options"
-        @click="showSimulationSection = !showSimulationSection"
-        class="group w-full flex cursor-pointer items-center justify-between px-4 py-3 bg-slate-800 text-slate-300 text-sm font-medium hover:bg-slate-700 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-dark-green transition-colors"
-      >
-        <span>Simular parámetros</span>
-        <ChevronDownIcon
-          class="transition-transform group-aria-expanded:rotate-180 group-aria-expanded:text-dark-green motion-reduce:transition-none"
-        />
-      </button>
-      <div id="simulation-options" v-show="showSimulationSection" class="p-4 space-y-4 bg-slate-800">
-        <p class="text-xs text-slate-400">
-          Estos controles inyectan datos falsos para poder previsualizar funcionalidades. No afectan
-          a la URL compartible ni a la pantalla en modo completo.
-        </p>
-
-        <div class="flex flex-wrap gap-2">
-          <!-- Simular enrutamiento de andén -->
-          <div>
-            <input
-              id="simulatePlatformRouting"
-              type="checkbox"
-              :checked="formData.simulatePlatformRouting"
-              @change="(e) => emitFormChange({ simulatePlatformRouting: e.target.checked })"
-              class="sr-only"
-            />
-            <label
-              for="simulatePlatformRouting"
-              class="inline-flex items-center px-2 py-1.5 rounded-lg text-xs cursor-pointer transition-all"
-              :class="
-                formData.simulatePlatformRouting
-                  ? 'bg-dark-green text-dark-blue'
-                  : 'bg-slate-700 text-slate-300 hover:bg-slate-600'
-              "
-            >
-              Composición del tren en andenes
-            </label>
-          </div>
-
-          <!-- Simular acceso cerrado -->
-          <div>
-            <input
-              id="simulateClosedCheckIn"
-              type="checkbox"
-              :checked="formData.simulateClosedCheckIn"
-              @change="(e) => emitFormChange({ simulateClosedCheckIn: e.target.checked })"
-              class="sr-only"
-            />
-            <label
-              for="simulateClosedCheckIn"
-              class="inline-flex items-center px-2 py-1.5 rounded-lg text-xs cursor-pointer transition-all"
-              :class="
-                formData.simulateClosedCheckIn
-                  ? 'bg-dark-green text-dark-blue'
-                  : 'bg-slate-700 text-slate-300 hover:bg-slate-600'
-              "
-            >
-              Acceso cerrado en trenes impares
-            </label>
-          </div>
-
-          <!-- Simular tren de solo bajada -->
-          <div>
-            <input
-              id="simulateAlightingOnly"
-              type="checkbox"
-              :checked="formData.simulateAlightingOnly"
-              @change="(e) => emitFormChange({ simulateAlightingOnly: e.target.checked })"
-              class="sr-only"
-            />
-            <label
-              for="simulateAlightingOnly"
-              class="inline-flex items-center px-2 py-1.5 rounded-lg text-xs cursor-pointer transition-all"
-              :class="
-                formData.simulateAlightingOnly
-                  ? 'bg-dark-green text-dark-blue'
-                  : 'bg-slate-700 text-slate-300 hover:bg-slate-600'
-              "
-            >
-              Trenes sin parada en trenes pares
-            </label>
-          </div>
-
-          <!-- Simular hora de apertura de acceso -->
-          <div>
-            <input
-              id="simulateAccessOpeningMargin"
-              type="checkbox"
-              :checked="formData.simulateAccessOpeningMargin"
-              @change="(e) => emitFormChange({ simulateAccessOpeningMargin: e.target.checked })"
-              class="sr-only"
-            />
-            <label
-              for="simulateAccessOpeningMargin"
-              class="inline-flex items-center px-2 py-1.5 rounded-lg text-xs cursor-pointer transition-all"
-              :class="
-                formData.simulateAccessOpeningMargin
-                  ? 'bg-dark-green text-dark-blue'
-                  : 'bg-slate-700 text-slate-300 hover:bg-slate-600'
-              "
-            >
-              Hora prevista de apertura de acceso
-            </label>
-          </div>
-        </div>
-
-        <!-- Simular alerta -->
-        <div>
-          <label for="simulateAlertType" class="block text-sm font-medium text-slate-300 mb-2"
-            >Simular alerta</label
-          >
-          <SelectField
-            id="simulateAlertType"
-            :value="formData.simulateAlertType"
-            @change="(e) => emitFormChange({ simulateAlertType: e.target.value })"
-            class="text-sm"
-          >
-            <option value="">Sin alerta simulada</option>
-            <option value="warning">Aviso — Líneas C-2 y C-5 cortadas</option>
-            <option value="info">Información — Retrasos generalizados en todas las líneas</option>
-            <option value="works">Obras — Obras de mejora en la estación</option>
-            <option value="severe">Grave — Cierre total de la red ferroviaria</option>
-          </SelectField>
-        </div>
-      </div>
-    </div>
   </form>
 </template>
 
@@ -1097,7 +951,6 @@ import ClockIcon from './icons/ClockIcon.vue'
 import AlphabeticalIcon from './icons/AlphabeticalIcon.vue'
 import CloseIcon from './icons/CloseIcon.vue'
 import CheckmarkIcon from './icons/CheckmarkIcon.vue'
-import ChevronDownIcon from './icons/ChevronDownIcon.vue'
 import SelectField from './SelectField.vue'
 import MultiStationFinder from './MultiStationFinder.vue'
 import {
@@ -1130,9 +983,6 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['form-change'])
-
-// Local state for simulation section visibility
-const showSimulationSection = ref(false)
 
 // Local state for manual platform input
 const manualPlatform = ref('')

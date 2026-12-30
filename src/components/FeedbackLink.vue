@@ -1,14 +1,9 @@
 <template>
-  <a class="feedback-link" href="https://github.com/mariomnts/pantallas-estaciones/issues/new" target="_blank" rel="noopener noreferrer" aria-label="Dar feedback en GitHub (se abre en otra pestaña)">Dar feedback</a>
+  <a class="feedback-link" href="https://github.com/LumitoLuma/pantallas-estaciones/issues/new" target="_blank" rel="noopener noreferrer" aria-label="Dar feedback en GitHub (se abre en otra pestaña)">Dar feedback</a>
 </template>
 
 <style scoped>
 .feedback-link {
-  position: fixed;
-  left: 50%;
-  transform: translateX(-50%);
-  bottom: max(12px, env(safe-area-inset-bottom));
-  z-index: 100;
   display: inline-flex;
   align-items: center;
   min-height: 44px;
